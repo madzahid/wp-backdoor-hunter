@@ -84,6 +84,7 @@ If `wp-config.php` reads its details from environment variables, set `WPBH_DB_NA
 
 ## What the findings mean
 
+- [wp-backdoor-hunter: find WordPress backdoors in files and the database](https://xuro.net/blog/wp-backdoor-hunter-find-wordpress-backdoors-files-database/) explains every check and what to do with each finding.
 - [Is my WordPress site hacked?](https://xuro.net/blog/is-my-wordpress-site-hacked/) covers the signs and what to do first.
 - [How hackers use PHP RCE to backdoor WordPress](https://xuro.net/blog/how-hackers-use-php-rce-to-backdoor-wordpress-remove-malware/) walks through each place a backdoor hides and how to remove it.
 

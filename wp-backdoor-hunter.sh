@@ -15,7 +15,7 @@
 #
 # Exit codes: 0 nothing suspicious found, 1 something worth a look, 2 usage error.
 #
-# Write-up: https://xuro.net/blog/is-my-wordpress-site-hacked/
+# Write-up: https://xuro.net/blog/wp-backdoor-hunter-find-wordpress-backdoors-files-database/
 # Author:   Zahid Abbasi (https://xuro.net/about/)
 # License:  MIT (see LICENSE)
 
