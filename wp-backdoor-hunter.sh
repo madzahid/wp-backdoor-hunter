@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# wp-quickcheck: a read-only first look at a WordPress install for signs of a hack.
+# wp-backdoor-hunter: a read-only first look at a WordPress install for signs of a hack.
 #
 # It checks the files and the database. It never changes, moves or deletes
 # anything. It only lists what it finds, so you can decide what to look at.
 #
-# Usage:   ./wp-quickcheck.sh /path/to/wordpress [days]
+# Usage:   ./wp-backdoor-hunter.sh /path/to/wordpress [days]
 #   days   how far back to look for changed PHP files and new admins (default 7)
 #
 # The database checks need the PHP CLI with mysqli. They read the connection
 # details from wp-config.php as text and run SELECT queries in a read-only
-# transaction. Set WPQC_NO_DB=1 to skip them. If wp-config.php reads its
-# details from the environment, set WPQC_DB_NAME, WPQC_DB_USER,
-# WPQC_DB_PASSWORD, WPQC_DB_HOST and WPQC_TABLE_PREFIX.
+# transaction. Set WPBH_NO_DB=1 to skip them. If wp-config.php reads its
+# details from the environment, set WPBH_DB_NAME, WPBH_DB_USER,
+# WPBH_DB_PASSWORD, WPBH_DB_HOST and WPBH_TABLE_PREFIX.
 #
 # Exit codes: 0 nothing suspicious found, 1 something worth a look, 2 usage error.
 #
@@ -130,9 +130,9 @@ fi
 
 section "8. Database"
 # Reads wp-config.php as text (it is never run), connects with those details and
-# runs SELECT queries only, inside a read-only transaction. Set WPQC_NO_DB=1 to skip.
-if [ "${WPQC_NO_DB:-0}" = "1" ]; then
-  note "Skipped because WPQC_NO_DB=1"
+# runs SELECT queries only, inside a read-only transaction. Set WPBH_NO_DB=1 to skip.
+if [ "${WPBH_NO_DB:-0}" = "1" ]; then
+  note "Skipped because WPBH_NO_DB=1"
 elif ! command -v php >/dev/null 2>&1; then
   note "PHP CLI not found, so the database checks were skipped"
 elif ! php -r 'exit(extension_loaded("mysqli") ? 0 : 1);' 2>/dev/null; then
@@ -157,7 +157,7 @@ if ($cfg === false) { out('N', 'Could not read wp-config.php, so the database ch
 $cfg = preg_replace('~/\*.*?\*/~s', '', $cfg);              // drop block comments
 $cfg = preg_replace('~^\s*(//|#).*$~m', '', $cfg);          // drop line comments
 function cfg_const($cfg, $name) {
-    $env = getenv('WPQC_' . $name);
+    $env = getenv('WPBH_' . $name);
     if ($env !== false && $env !== '') return $env;
     if (preg_match('~define\s*\(\s*[\'"]' . $name . '[\'"]\s*,\s*([\'"])((?:\\\\.|(?!\1).)*)\1\s*\)~s', $cfg, $m))
         return $m[1] === "'" ? strtr($m[2], ["\\'" => "'", '\\\\' => '\\']) : stripcslashes($m[2]);
@@ -165,10 +165,10 @@ function cfg_const($cfg, $name) {
 }
 $name = cfg_const($cfg, 'DB_NAME'); $user = cfg_const($cfg, 'DB_USER');
 $pass = cfg_const($cfg, 'DB_PASSWORD'); $host = cfg_const($cfg, 'DB_HOST') ?? 'localhost';
-$prefix = getenv('WPQC_TABLE_PREFIX') ?: (preg_match('~\$table_prefix\s*=\s*([\'"])([A-Za-z0-9_]*)\1~', $cfg, $m) ? $m[2] : null);
+$prefix = getenv('WPBH_TABLE_PREFIX') ?: (preg_match('~\$table_prefix\s*=\s*([\'"])([A-Za-z0-9_]*)\1~', $cfg, $m) ? $m[2] : null);
 if ($name === null || $user === null || $prefix === null) {
     out('N', 'Could not read the database details from wp-config.php (they may come from environment variables).');
-    out('N', 'Set WPQC_DB_NAME, WPQC_DB_USER, WPQC_DB_PASSWORD, WPQC_DB_HOST and WPQC_TABLE_PREFIX to run these checks.');
+    out('N', 'Set WPBH_DB_NAME, WPBH_DB_USER, WPBH_DB_PASSWORD, WPBH_DB_HOST and WPBH_TABLE_PREFIX to run these checks.');
     exit;
 }
 if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) { out('W', 'The table prefix in wp-config.php has unexpected characters, so the database checks were skipped'); exit; }
