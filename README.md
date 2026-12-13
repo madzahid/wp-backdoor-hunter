@@ -44,8 +44,8 @@ Run it as the site's own user, not root. Exit code `0` means nothing suspicious 
 9. Options with the same code, which is where injected widgets and header scripts hide. Transients are skipped.
 10. `siteurl` and `home`, and whether they point to different domains.
 11. Active plugins listed in the database that have no file on disk.
-12. Administrators, and any registered in the last N days.
-13. Hidden administrators: role entries under another table prefix, or for user IDs that don't exist.
+12. Administrators, read straight from the database so a plugin that hides users from the Users screen can't hide them here, and any registered in the last N days.
+13. Leftover role entries: administrator roles under another table prefix, which is what an attacker writes when they guess the default `wp_` prefix, and role entries for users deleted straight from the database.
 14. Approved comments with scripts, iframes or injected code.
 
 A match is a lead, not proof. Plugins sometimes use the same functions for good reasons, security tutorials quote the same code, and premium plugins can't be checked against WordPress.org. A clean result is not a full malware scan either.
@@ -54,7 +54,7 @@ A match is a lead, not proof. Plugins sometimes use the same functions for good 
 
 ```
 == 8. Database ==
-  --  Connected to database wp_example with table prefix wp_ (read-only transaction)
+  --  Connected to database wp_example with table prefix xq7_ (read-only transaction)
   Posts and pages
   !!  Posts with code often used in injections (security tutorials can match too):
         #4 page/publish "About us" has eval( "Our team <script>eval(atob("ZG9j"))</script>"
@@ -69,8 +69,8 @@ A match is a lead, not proof. Plugins sometimes use the same functions for good 
   Users
   !!  Administrators registered in the last 7 days:
         wp_support  attacker@example.net  registered 2026-12-13 06:38:25
-  !!  Administrator roles stored under another table prefix (a way to hide an admin):
-        editor1  wp_old_capabilities  user_id 2
+  !!  Administrator roles under another table prefix (left from a prefix change, or written by an attacker who guessed the prefix):
+        editor1  wp_capabilities  user_id 2
 ```
 
 `!!` is worth a look, `--` is information to check, and `ok` means that check found nothing.

@@ -261,19 +261,19 @@ out('H', 'Users');
 $capKey = $prefix . 'capabilities';
 $admins = q($db, "SELECT u.ID, u.user_login, u.user_email, u.user_registered FROM {$t('users')} u JOIN {$t('usermeta')} m ON m.user_id = u.ID
                   WHERE m.meta_key = ? AND m.meta_value LIKE ? ORDER BY u.user_registered DESC", [$capKey, '%"administrator"%']) ?? [];
-if ($admins) { out('N', 'Administrators (check every one is someone you know):'); list_rows($admins, fn($r) => "{$r['user_login']}  {$r['user_email']}  registered {$r['user_registered']}"); }
+if ($admins) { out('N', 'Administrators, read from the database so plugins cannot hide any (check every one):'); list_rows($admins, fn($r) => "{$r['user_login']}  {$r['user_email']}  registered {$r['user_registered']}"); }
 $cut = gmdate('Y-m-d H:i:s', time() - $days * 86400);
 $new = array_values(array_filter($admins, fn($r) => $r['user_registered'] >= $cut));
 if ($new) { out('W', "Administrators registered in the last $days days:"); list_rows($new, fn($r) => "{$r['user_login']}  {$r['user_email']}  registered {$r['user_registered']}"); }
 else out('O', "No administrators registered in the last $days days");
 
 $orph = q($db, "SELECT m.user_id FROM {$t('usermeta')} m LEFT JOIN {$t('users')} u ON u.ID = m.user_id WHERE m.meta_key = ? AND u.ID IS NULL", [$capKey]) ?? [];
-if ($orph) { out('W', 'Role entries for user IDs that do not exist in the users table:'); list_rows($orph, fn($r) => "user_id {$r['user_id']}"); }
+if ($orph) { out('W', 'Role entries for user IDs that no longer exist (users removed straight from the database):'); list_rows($orph, fn($r) => "user_id {$r['user_id']}"); }
 $multi = (bool)q($db, "SELECT 1 FROM {$t('blogs')} LIMIT 1");
 $other = q($db, "SELECT m.user_id, m.meta_key, u.user_login FROM {$t('usermeta')} m LEFT JOIN {$t('users')} u ON u.ID = m.user_id
                  WHERE m.meta_key LIKE ? AND m.meta_key <> ? AND m.meta_value LIKE ?", ['%capabilities', $capKey, '%"administrator"%']) ?? [];
 if ($other) {
-    out($multi ? 'N' : 'W', $multi ? 'Administrator roles on other sites of this multisite:' : 'Administrator roles stored under another table prefix (a way to hide an admin):');
+    out($multi ? 'N' : 'W', $multi ? 'Administrator roles on other sites of this multisite:' : 'Administrator roles under another table prefix (left from a prefix change, or written by an attacker who guessed the prefix):');
     list_rows($other, fn($r) => ($r['user_login'] ?? '(missing user)') . "  {$r['meta_key']}  user_id {$r['user_id']}");
 }
 if (!$orph && !$other) out('O', 'No hidden administrator entries');
