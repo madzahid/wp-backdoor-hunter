@@ -22,6 +22,7 @@ Or clone the repo with `git clone https://github.com/madzahid/wp-backdoor-hunter
 ./wp-backdoor-hunter.sh /path/to/wordpress              # look back 7 days for changed PHP files and new admins
 ./wp-backdoor-hunter.sh /path/to/wordpress 30           # look back 30 days
 WPBH_NO_DB=1 ./wp-backdoor-hunter.sh /path/to/wordpress # files only, skip the database
+WPBH_NO_WPCLI=1 ./wp-backdoor-hunter.sh /path/to/wordpress # skip WP-CLI
 ```
 
 Run it as the site's own user, not root. Exit code `0` means nothing suspicious was found, `1` means something is worth a look, and `2` means the path or arguments were wrong, so you can use it in a cron job or a script across many sites.
@@ -36,7 +37,7 @@ Run it as the site's own user, not root. Exit code `0` means nothing suspicious 
 4. `auto_prepend_file` in `.user.ini`, `php.ini` or `.htaccess`, and `.htaccess` files in uploads that tell the server to run PHP.
 5. Must-use plugins and drop-ins, which load on every request and don't show in the normal plugin list.
 6. PHP files in the WordPress root that are not part of core, such as `wp-confg.php`.
-7. With WP-CLI: core and plugin checksums against WordPress.org, and the list of administrators.
+7. With WP-CLI: core and plugin checksums against WordPress.org, and the list of administrators. WP-CLI runs with `--skip-plugins --skip-themes`, but it still loads `wp-config.php` and mu-plugins. If checks 5 or 6 found something you don't trust, run again with `WPBH_NO_WPCLI=1`.
 
 **Database**
 

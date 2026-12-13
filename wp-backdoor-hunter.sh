@@ -9,7 +9,7 @@
 #
 # The database checks need the PHP CLI with mysqli. They read the connection
 # details from wp-config.php as text and run SELECT queries in a read-only
-# transaction. Set WPBH_NO_DB=1 to skip them. If wp-config.php reads its
+# transaction. Set WPBH_NO_DB=1 to skip them, or WPBH_NO_WPCLI=1 to skip WP-CLI. If wp-config.php reads its
 # details from the environment, set WPBH_DB_NAME, WPBH_DB_USER,
 # WPBH_DB_PASSWORD, WPBH_DB_HOST and WPBH_TABLE_PREFIX.
 #
@@ -114,8 +114,12 @@ if [ -n "$extra" ]; then warn "PHP files in the root that are not part of WordPr
 else ok "Only core PHP files in the root"; fi
 
 section "7. WP-CLI checks"
-# Optional. Uses --skip-plugins --skip-themes so a malicious plugin cannot interfere.
-if command -v wp >/dev/null 2>&1; then
+# Optional. Uses --skip-plugins --skip-themes so plugins and themes do not load.
+# WP-CLI still loads wp-config.php and mu-plugins, so if section 5 or 6 found
+# something you don't trust, rerun with WPBH_NO_WPCLI=1 to skip this section.
+if [ "${WPBH_NO_WPCLI:-0}" = "1" ]; then
+  note "Skipped because WPBH_NO_WPCLI=1"
+elif command -v wp >/dev/null 2>&1; then
   WPC=(wp --path="$WP" --skip-plugins --skip-themes)
   [ "$(id -u)" -eq 0 ] && WPC+=(--allow-root) && note "Running WP-CLI as root. Running as the site's own user is safer."
   if out=$("${WPC[@]}" core verify-checksums 2>&1); then ok "Core files match WordPress.org checksums"
